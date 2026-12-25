@@ -83,6 +83,16 @@ describe('createSmoke', () => {
     expect(b.seen.length).toBe(a.seen.length);
   });
 
+  it('reads where its clock is, which a seek moves', () => {
+    const { smoke, frames } = setup();
+    const f = smoke.cue(fault({ at: origin }));
+    frames(6);
+    expect(f.elapsed).toBeCloseTo(100, 6);
+    f.seek(5000);
+    frames(6);
+    expect(f.elapsed).toBeCloseTo(5100, 6);
+  });
+
   it('eases its rate through ramp', () => {
     const { smoke, frames } = setup();
     const f = smoke.cue(fault({ at: origin }), { weight: 1 });

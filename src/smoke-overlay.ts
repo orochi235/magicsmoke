@@ -77,6 +77,10 @@ class Wrapped implements OverlaySmokeFault {
     this.inner.rate = value;
   }
 
+  get elapsed(): number {
+    return this.inner.elapsed;
+  }
+
   ramp(rate: number, over: number): void {
     this.inner.ramp(rate, over);
   }
@@ -122,6 +126,7 @@ class InertFault implements OverlaySmokeFault {
   readonly id = 0;
   readonly state = 'done';
   readonly owner = undefined;
+  readonly elapsed = Number.NaN;
   readonly done = Promise.resolve();
   readonly played = Promise.resolve(false);
   weight: number;
