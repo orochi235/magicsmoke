@@ -95,7 +95,7 @@ has. `dwell` is callable, so it is a signal as it stands.
 | `floor` | viewport bottom (overlay), none (layer) | Where showers and sputter bounce |
 | `seed` | random | Makes the sequence of discharges repeatable |
 | `reducedMotion` | `'respect'` | `'ignore'` keeps jolt, lights and page flash under reduced motion |
-| `tuning` | `DEFAULT_TUNING` | Every effect's settings and its `from` threshold, editable live; `TUNING_SCHEMA` describes each one for a lab |
+| `tuning` | `DEFAULT_TUNING` | Every effect's settings and its `from` threshold, editable live; `TUNING_SCHEMA` describes each one for a lab, as a weasel `ParamShape` |
 | `onDischarge` | none | Called for every discharge, to drive an effect of your own |
 
 ## What browsers allow

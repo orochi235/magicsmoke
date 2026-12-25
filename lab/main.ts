@@ -97,7 +97,7 @@ for (const group of Object.keys(TUNING_SCHEMA) as TuningGroup[]) {
       max: spec.max,
       step: spec.step,
       value: values[key],
-      title: spec.hint ?? '',
+      title: spec.description ?? '',
     });
     row.append(`${spec.label} `, out, input);
     tuningSet.append(row);

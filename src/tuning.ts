@@ -1,3 +1,4 @@
+import type { ParamNumber } from '@weasel-js/prefs-schema';
 import { MEAN_GAP, MIN_GAP } from './audio/pop-gate.js';
 import { DEFAULT_FAULT_TUNING, type FaultTuning } from './fault/tuning.js';
 
@@ -137,74 +138,90 @@ export function resolveTuning(overrides: TuningOverrides = {}): Tuning {
   return out as Tuning;
 }
 
-/** How a lab should present one number: its range, its step, and what to call it. */
-export interface ParamSpec {
+/** How a lab should present one number: weasel's `ParamNumber`, always with a range, step and label. */
+export interface ParamSpec extends ParamNumber {
   label: string;
   min: number;
   max: number;
   step: number;
-  hint?: string;
 }
 
+/** A weasel `ParamShape`: a group for each of `Tuning`'s, holding a number for each of its values. */
 export type TuningSchema = {
   [G in TuningGroup]: {
+    kind: 'group';
     label: string;
     params: { [P in keyof Tuning[G]]-?: ParamSpec };
   };
 };
 
 const from: ParamSpec = {
+  kind: 'number',
   label: 'Starts at intensity',
   min: 0,
   max: 1,
   step: 0.01,
-  hint: 'Off below this fault intensity; one-shots ignore it.',
+  description: 'Off below this fault intensity; one-shots ignore it.',
 };
 
-const multiplier = (label: string, max = 3): ParamSpec => ({ label, min: 0, max, step: 0.05 });
+const multiplier = (label: string, max = 3): ParamSpec => ({
+  kind: 'number',
+  label,
+  min: 0,
+  max,
+  step: 0.05,
+});
 
-/** Plain data, so any lab can build its controls from it without depending on how this one does. */
+/**
+ * Plain data, so any lab can build its controls from it: labkit's `f.params(TUNING_SCHEMA, { defaults:
+ * DEFAULT_TUNING })` does. It holds no defaults of its own.
+ */
 export const TUNING_SCHEMA: TuningSchema = {
   fault: {
+    kind: 'group',
     label: 'Fault',
     params: {
-      baseRate: { label: 'Base rate /s', min: 0, max: 5, step: 0.05 },
-      rateCurve: { label: 'Rate curve (·k²) /s', min: 0, max: 30, step: 0.1 },
+      baseRate: { kind: 'number', label: 'Base rate /s', min: 0, max: 5, step: 0.05 },
+      rateCurve: { kind: 'number', label: 'Rate curve (·k²) /s', min: 0, max: 30, step: 0.1 },
       exciteBoost: {
+        kind: 'number',
         label: 'Excite boost /s',
         min: 0,
         max: 6,
         step: 0.1,
-        hint: 'With excite τ, the branching ratio; at 1 or more the rate runs away.',
+        description: 'With excite τ, the branching ratio; at 1 or more the rate runs away.',
       },
-      exciteTau: { label: 'Excite τ s', min: 0.01, max: 0.6, step: 0.01 },
-      easeTau: { label: 'Intensity ease τ s', min: 0.01, max: 1, step: 0.01 },
+      exciteTau: { kind: 'number', label: 'Excite τ s', min: 0.01, max: 0.6, step: 0.01 },
+      easeTau: { kind: 'number', label: 'Intensity ease τ s', min: 0.01, max: 1, step: 0.01 },
       energyPower: {
+        kind: 'number',
         label: 'Energy skew',
         min: 1,
         max: 16,
         step: 0.5,
-        hint: 'Higher makes large discharges rarer.',
+        description: 'Higher makes large discharges rarer.',
       },
-      energyFloor: { label: 'Energy floor', min: 0, max: 1, step: 0.01 },
-      energyGain: { label: 'Energy gain', min: 0, max: 1, step: 0.01 },
-      energyLift: { label: 'Energy lift', min: 0, max: 0.5, step: 0.01 },
-      sputterBelow: { label: 'Sputter below energy', min: 0, max: 1, step: 0.01 },
-      burstBelow: { label: 'Burst below energy', min: 0, max: 1, step: 0.01 },
-      arcFrom: { label: 'Arcs from energy', min: 0, max: 1, step: 0.01 },
-      arcShare: { label: 'Arc share', min: 0, max: 1, step: 0.05 },
-      showerCooldown: { label: 'Shower cooldown s', min: 0, max: 10, step: 0.1 },
+      energyFloor: { kind: 'number', label: 'Energy floor', min: 0, max: 1, step: 0.01 },
+      energyGain: { kind: 'number', label: 'Energy gain', min: 0, max: 1, step: 0.01 },
+      energyLift: { kind: 'number', label: 'Energy lift', min: 0, max: 0.5, step: 0.01 },
+      sputterBelow: { kind: 'number', label: 'Sputter below energy', min: 0, max: 1, step: 0.01 },
+      burstBelow: { kind: 'number', label: 'Burst below energy', min: 0, max: 1, step: 0.01 },
+      arcFrom: { kind: 'number', label: 'Arcs from energy', min: 0, max: 1, step: 0.01 },
+      arcShare: { kind: 'number', label: 'Arc share', min: 0, max: 1, step: 0.05 },
+      showerCooldown: { kind: 'number', label: 'Shower cooldown s', min: 0, max: 10, step: 0.1 },
     },
   },
   blow: {
+    kind: 'group',
     label: 'Blow',
     params: {
-      shudder: { label: 'Shudder px at climax', min: 0, max: 60, step: 1 },
-      showers: { label: 'Showers at climax', min: 0, max: 8, step: 1 },
-      surge: { label: 'Discharge rate × at climax', min: 1, max: 10, step: 0.5 },
+      shudder: { kind: 'number', label: 'Shudder px at climax', min: 0, max: 60, step: 1 },
+      showers: { kind: 'number', label: 'Showers at climax', min: 0, max: 8, step: 1 },
+      surge: { kind: 'number', label: 'Discharge rate × at climax', min: 1, max: 10, step: 0.5 },
     },
   },
   sparks: {
+    kind: 'group',
     label: 'Sparks',
     params: {
       from,
@@ -215,56 +232,74 @@ export const TUNING_SCHEMA: TuningSchema = {
     },
   },
   fizz: {
+    kind: 'group',
     label: 'Fizz',
-    params: { from, perSecond: { label: 'Sparks /s at full', min: 0, max: 60, step: 1 } },
+    params: {
+      from,
+      perSecond: { kind: 'number', label: 'Sparks /s at full', min: 0, max: 60, step: 1 },
+    },
   },
-  arcs: { label: 'Arcs', params: { from } },
+  arcs: { kind: 'group', label: 'Arcs', params: { from } },
   glow: {
+    kind: 'group',
     label: 'Glow',
-    params: { from, peak: { label: 'Peak opacity', min: 0, max: 1, step: 0.01 } },
+    params: { from, peak: { kind: 'number', label: 'Peak opacity', min: 0, max: 1, step: 0.01 } },
   },
   lights: {
+    kind: 'group',
     label: 'Lights',
-    params: { from, peak: { label: 'Peak intensity', min: 0, max: 100000, step: 500 } },
+    params: {
+      from,
+      peak: { kind: 'number', label: 'Peak intensity', min: 0, max: 100000, step: 500 },
+    },
   },
-  crackle: { label: 'Crackle', params: { from, level: multiplier('Level ×', 2) } },
+  crackle: { kind: 'group', label: 'Crackle', params: { from, level: multiplier('Level ×', 2) } },
   pops: {
+    kind: 'group',
     label: 'Pops',
     params: {
       from,
       level: multiplier('Level ×', 2),
-      floor: { label: 'Loudness at threshold', min: 0, max: 1, step: 0.01 },
-      meanGap: { label: 'Mean gap s', min: 0.05, max: 5, step: 0.05 },
-      minGap: { label: 'Min gap s', min: 0, max: 2, step: 0.01 },
+      floor: { kind: 'number', label: 'Loudness at threshold', min: 0, max: 1, step: 0.01 },
+      meanGap: { kind: 'number', label: 'Mean gap s', min: 0.05, max: 5, step: 0.05 },
+      minGap: { kind: 'number', label: 'Min gap s', min: 0, max: 2, step: 0.01 },
     },
   },
   hum: {
+    kind: 'group',
     label: 'Hum',
     params: { from, level: multiplier('Level ×', 2), wobble: multiplier('Wobble ×', 3) },
   },
   whine: {
+    kind: 'group',
     label: 'Whine',
     params: {
       level: multiplier('Level ×', 2),
-      pitch: { label: 'Pitch Hz', min: 400, max: 18000, step: 100 },
+      pitch: { kind: 'number', label: 'Pitch Hz', min: 400, max: 18000, step: 100 },
       buzz: {
+        kind: 'number',
         label: 'Buzz',
         min: 0,
         max: 1,
         step: 0.05,
-        hint: '0 is a steady, tinnitus-like tone.',
+        description: '0 is a steady, tinnitus-like tone.',
       },
-      vibrato: { label: 'Vibrato cents', min: 0, max: 50, step: 1 },
-      fade: { label: 'Fade out s', min: 0.05, max: 3, step: 0.05 },
+      vibrato: { kind: 'number', label: 'Vibrato cents', min: 0, max: 50, step: 1 },
+      fade: { kind: 'number', label: 'Fade out s', min: 0.05, max: 3, step: 0.05 },
     },
   },
   jolt: {
+    kind: 'group',
     label: 'Jolt',
-    params: { from, amplitude: { label: 'Amplitude px', min: 0, max: 30, step: 0.5 } },
+    params: {
+      from,
+      amplitude: { kind: 'number', label: 'Amplitude px', min: 0, max: 30, step: 0.5 },
+    },
   },
-  haptics: { label: 'Haptics', params: { from } },
+  haptics: { kind: 'group', label: 'Haptics', params: { from } },
   pageFlash: {
+    kind: 'group',
     label: 'Page flash',
-    params: { from, energy: { label: 'Needs energy', min: 0, max: 1, step: 0.01 } },
+    params: { from, energy: { kind: 'number', label: 'Needs energy', min: 0, max: 1, step: 0.01 } },
   },
 };
