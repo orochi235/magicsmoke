@@ -1,10 +1,12 @@
 import {
   Button,
   ControlPanel,
+  f,
   LabShell,
   PropertyField,
   PropertyList,
   PropertyPanel,
+  resolveConfigSchema,
   usePersistedState,
   withConfigValueAt,
 } from '@weasel-js/labkit';
@@ -22,9 +24,8 @@ import {
   type TuningGroup,
 } from '../../src/index.js';
 import { overridesOf } from './overrides.js';
-import { controlsFor } from './schema.js';
 
-const controls = controlsFor(TUNING_SCHEMA, DEFAULT_TUNING);
+const controls = resolveConfigSchema(f.params(TUNING_SCHEMA, { defaults: DEFAULT_TUNING }));
 
 interface StageSettings {
   hold: number;

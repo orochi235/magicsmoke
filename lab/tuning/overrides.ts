@@ -1,13 +1,13 @@
 import { configValueAt, withConfigValueAt } from '@weasel-js/labkit';
 import {
   DEFAULT_TUNING,
+  type ParamSpec,
   TUNING_SCHEMA,
   type Tuning,
   type TuningOverrides,
 } from '../../src/index.js';
-import type { ParamGroups } from './schema.js';
 
-const groups: ParamGroups = TUNING_SCHEMA;
+const groups: Record<string, { params: Record<string, ParamSpec> }> = TUNING_SCHEMA;
 
 /** The values in `tuning` that differ from `DEFAULT_TUNING`, by more than half a slider step. */
 export function overridesOf(tuning: Tuning): TuningOverrides {
