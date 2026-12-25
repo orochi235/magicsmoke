@@ -93,7 +93,8 @@ export function fault(spec: { at: Vec3; to?: Vec3 | null }): FaultPatch {
 /**
  * How a fault plays: blits' voice spec, less what magicsmoke decides itself. A fault's voice plays
  * on magicsmoke's own mix and reaches only its own fault, so it takes no `owner` from the host's
- * mix, no `hits`, which only a `book` on that mix would hear, and no `subjects`.
+ * mix, no `hits`, which only a `book` on that mix would hear, and no `subjects`. It also takes
+ * neither `remap`, which needs a pass and a fault has none, nor `replaces`, which is for motions.
  */
 export type FaultCue = Omit<
   VoiceSpec<FaultSubject, Quiet>,
@@ -107,6 +108,8 @@ export type FaultCue = Omit<
   | 'stagger'
   | 'owner'
   | 'hits'
+  | 'remap'
+  | 'replaces'
 >;
 
 /**
@@ -114,7 +117,10 @@ export type FaultCue = Omit<
  * reaches a motion patch, which no fault plays, and `rise`, since a fault's fade is its own.
  */
 export interface FaultHandle
-  extends Omit<Handle<FaultSubject>, 'to' | 'push' | 'set' | 'read' | 'rise'> {
+  extends Omit<
+    Handle<FaultSubject>,
+    'to' | 'push' | 'set' | 'read' | 'rise' | 'landed' | 'landsIn'
+  > {
   at: Vec3;
   to: Vec3 | null;
   /** See `Fault.blow`. The weight is ignored until the blow is over, then followed again. */
@@ -164,6 +170,10 @@ class Fault implements FaultHandle {
 
   set rate(value: number) {
     this.inner.rate = value;
+  }
+
+  get elapsed(): number {
+    return this.inner.elapsed;
   }
 
   ramp(rate: number, over: number): void {
