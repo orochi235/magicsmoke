@@ -13,7 +13,7 @@ work should say whether `fade` and `dispose` cut a sound's tail or only stop fut
 
 ## Describe params as weasel's `ParamShape`
 
-weasel added a plain-JSON param description (weasel batch 2026-11-26, unreleased).
+weasel added a plain-JSON param description (released in 2.1.0).
 - `ParamShape` lives in `@weasel-js/prefs-schema`, which a runtime library can import without labkit.
 - `f.params` in labkit compiles one to a config schema.
 
